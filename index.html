@@ -1,0 +1,1127 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>幼小衔接 · 每日学习计划</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+    background: #F0F2F5;
+    color: #2C3E50;
+    line-height: 1.5;
+    padding: 12px;
+  }
+  .container { max-width: 760px; margin: 0 auto; }
+
+  /* ===== Header ===== */
+  .header {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    padding: 18px 22px;
+    border-radius: 14px;
+    margin-bottom: 12px;
+    box-shadow: 0 4px 14px rgba(102,126,234,0.3);
+  }
+  .header h1 { font-size: 20px; margin-bottom: 4px; }
+  .header p { font-size: 12px; opacity: 0.9; }
+
+  /* ===== Control Bar ===== */
+  .control-bar {
+    background: white;
+    border-radius: 14px;
+    padding: 16px 18px;
+    margin-bottom: 12px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+  }
+  .date-nav {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 14px;
+    gap: 8px;
+  }
+  .nav-btn {
+    background: #F0EDFF;
+    color: #6C5CE7;
+    border: none;
+    border-radius: 10px;
+    padding: 10px 16px;
+    font-size: 15px;
+    cursor: pointer;
+    font-weight: 600;
+    transition: all 0.15s;
+  }
+  .nav-btn:hover { background: #6C5CE7; color: white; }
+  .nav-btn:disabled { opacity: 0.3; cursor: not-allowed; }
+  .date-display {
+    flex: 1;
+    text-align: center;
+  }
+  .date-main {
+    font-size: 22px;
+    font-weight: 700;
+    color: #2C3E50;
+  }
+  .date-sub {
+    font-size: 13px;
+    color: #95A5A6;
+    margin-top: 2px;
+  }
+  .today-badge {
+    display: inline-block;
+    background: #E74C3C;
+    color: white;
+    font-size: 11px;
+    padding: 1px 8px;
+    border-radius: 10px;
+    margin-left: 6px;
+    vertical-align: middle;
+  }
+
+  .target-row {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    flex-wrap: wrap;
+    padding-top: 14px;
+    border-top: 1.5px solid #F0F2F5;
+  }
+  .target-label {
+    font-size: 16px;
+    font-weight: 700;
+    color: #2C3E50;
+    white-space: nowrap;
+  }
+  .target-slider-wrap {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex: 1;
+    min-width: 180px;
+  }
+  .target-slider-wrap input[type="range"] {
+    flex: 1;
+    -webkit-appearance: none;
+    height: 8px;
+    border-radius: 4px;
+    background: linear-gradient(to right, #667eea, #764ba2);
+    outline: none;
+  }
+  .target-slider-wrap input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 24px; height: 24px;
+    border-radius: 50%;
+    background: white;
+    border: 3px solid #6C5CE7;
+    cursor: pointer;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+  }
+  .target-num {
+    min-width: 40px;
+    text-align: center;
+    font-size: 24px;
+    font-weight: 800;
+    color: #6C5CE7;
+  }
+  .target-summary {
+    font-size: 14px;
+    color: #7F8C8D;
+    width: 100%;
+    margin-top: 4px;
+  }
+  .target-summary .done-count {
+    font-weight: 700;
+    color: #27AE60;
+    font-size: 16px;
+  }
+  .target-summary.all-done {
+    color: #27AE60;
+    font-weight: 700;
+    font-size: 16px;
+  }
+
+  /* ===== Task List ===== */
+  .task-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+  .task-card {
+    background: white;
+    border-radius: 14px;
+    padding: 16px 18px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+    border-left: 6px solid #E0E0E0;
+    transition: all 0.2s;
+    position: relative;
+  }
+  /* 今天要做 - 未完成 */
+  .task-card.selected {
+    border-left-color: var(--task-color);
+    background: var(--task-bg);
+  }
+  /* 今天要做 - 已完成 */
+  .task-card.selected.done {
+    background: #E8F5E9;
+    border-left-color: #4CAF50;
+    opacity: 0.85;
+  }
+  /* 今天不做 */
+  .task-card.not-selected {
+    opacity: 0.4;
+    background: #F8F9FA;
+  }
+
+  .task-star {
+    font-size: 22px;
+    flex-shrink: 0;
+    width: 28px;
+    text-align: center;
+  }
+  .task-card.selected .task-star { color: var(--task-color); }
+  .task-card.not-selected .task-star { color: #BDC3C7; }
+
+  .task-icon {
+    font-size: 32px;
+    flex-shrink: 0;
+  }
+  .task-info {
+    flex: 1;
+    min-width: 0;
+  }
+  .task-name {
+    font-size: 22px;
+    font-weight: 700;
+    color: #2C3E50;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .task-card.done .task-name {
+    text-decoration: line-through;
+    color: #95A5A6;
+  }
+  .task-cat {
+    font-size: 11px;
+    padding: 2px 8px;
+    border-radius: 4px;
+    font-weight: 600;
+    color: white;
+  }
+  .task-content {
+    font-size: 17px;
+    color: #5D6D7E;
+    margin-top: 3px;
+  }
+  .task-meta {
+    font-size: 14px;
+    color: #95A5A6;
+    margin-top: 3px;
+  }
+  .task-meta .task-time {
+    font-weight: 700;
+    color: #6C5CE7;
+    margin-right: 8px;
+  }
+
+  .task-action {
+    flex-shrink: 0;
+  }
+  .done-btn {
+    background: #27AE60;
+    color: white;
+    border: none;
+    border-radius: 12px;
+    padding: 12px 20px;
+    font-size: 16px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.15s;
+    min-width: 80px;
+  }
+  .done-btn:hover { background: #229954; transform: scale(1.03); }
+  .task-card.done .done-btn {
+    background: #E74C3C;
+  }
+  .task-card.done .done-btn:hover { background: #C0392B; }
+  .task-card.not-selected .done-btn { display: none; }
+
+  /* ===== Action Bar ===== */
+  .action-bar {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 12px;
+  }
+  .btn {
+    padding: 12px 18px;
+    border: none;
+    border-radius: 12px;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s;
+    flex: 1;
+    min-width: 120px;
+  }
+  .btn-primary {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    box-shadow: 0 3px 10px rgba(102,126,234,0.3);
+  }
+  .btn-primary:hover { transform: translateY(-1px); box-shadow: 0 4px 14px rgba(102,126,234,0.4); }
+  .btn-secondary {
+    background: white;
+    color: #2C3E50;
+    border: 2px solid #E8ECF0;
+  }
+  .btn-secondary:hover { border-color: #6C5CE7; color: #6C5CE7; }
+
+  /* ===== Modal ===== */
+  .modal-overlay {
+    display: none;
+    position: fixed;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: rgba(0,0,0,0.5);
+    z-index: 1000;
+    padding: 16px;
+    overflow-y: auto;
+  }
+  .modal-overlay.show { display: flex; align-items: flex-start; justify-content: center; }
+  .modal {
+    background: white;
+    border-radius: 16px;
+    max-width: 680px;
+    width: 100%;
+    margin: 20px 0;
+    overflow: hidden;
+  }
+  .modal-header {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    padding: 16px 20px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .modal-header h2 { font-size: 18px; }
+  .modal-close {
+    background: rgba(255,255,255,0.2);
+    border: none;
+    color: white;
+    width: 32px; height: 32px;
+    border-radius: 8px;
+    font-size: 18px;
+    cursor: pointer;
+  }
+  .modal-close:hover { background: rgba(255,255,255,0.3); }
+  .modal-body {
+    padding: 20px;
+    max-height: 70vh;
+    overflow-y: auto;
+  }
+
+  /* Editor */
+  .editor-task {
+    background: #F8F9FA;
+    border-radius: 12px;
+    padding: 14px;
+    margin-bottom: 12px;
+    border: 1.5px solid #E8ECF0;
+  }
+  .editor-task-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+  }
+  .editor-task-title {
+    font-size: 14px;
+    font-weight: 700;
+    color: #6C5CE7;
+  }
+  .editor-task-actions {
+    display: flex;
+    gap: 6px;
+  }
+  .editor-mini-btn {
+    background: white;
+    border: 1.5px solid #E8ECF0;
+    border-radius: 6px;
+    padding: 4px 8px;
+    font-size: 12px;
+    cursor: pointer;
+    color: #7F8C8D;
+  }
+  .editor-mini-btn:hover { border-color: #6C5CE7; color: #6C5CE7; }
+  .editor-mini-btn.danger:hover { border-color: #E74C3C; color: #E74C3C; }
+  .editor-fields {
+    display: grid;
+    grid-template-columns: 60px 1fr 1fr;
+    gap: 8px;
+  }
+  .editor-field { display: flex; flex-direction: column; gap: 3px; }
+  .editor-field.full { grid-column: 1 / -1; }
+  .editor-field label {
+    font-size: 11px;
+    color: #95A5A6;
+    font-weight: 600;
+  }
+  .editor-field input,
+  .editor-field select {
+    padding: 6px 8px;
+    border: 1.5px solid #E8ECF0;
+    border-radius: 6px;
+    font-size: 13px;
+  }
+  .editor-field input:focus,
+  .editor-field select:focus {
+    outline: none;
+    border-color: #6C5CE7;
+  }
+  .editor-add-btn {
+    width: 100%;
+    padding: 12px;
+    background: #F0EDFF;
+    color: #6C5CE7;
+    border: 2px dashed #6C5CE7;
+    border-radius: 12px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    margin-bottom: 14px;
+  }
+  .editor-add-btn:hover { background: #6C5CE7; color: white; }
+  .modal-footer {
+    padding: 14px 20px;
+    border-top: 1.5px solid #F0F2F5;
+    display: flex;
+    gap: 10px;
+    justify-content: flex-end;
+  }
+
+  /* Stats */
+  .stats-section { margin-bottom: 18px; }
+  .stats-section h3 {
+    font-size: 15px;
+    color: #2C3E50;
+    margin-bottom: 10px;
+  }
+  .stats-today {
+    background: linear-gradient(135deg, #F8F9FF 0%, #F0EDFF 100%);
+    border-radius: 12px;
+    padding: 18px;
+    text-align: center;
+  }
+  .stats-big-num {
+    font-size: 36px;
+    font-weight: 800;
+    color: #6C5CE7;
+  }
+  .stats-big-num small { font-size: 18px; color: #95A5A6; }
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
+    gap: 10px;
+  }
+  .stat-item {
+    background: #F8F9FA;
+    border-radius: 10px;
+    padding: 12px;
+    text-align: center;
+  }
+  .stat-item-icon { font-size: 20px; }
+  .stat-item-num {
+    font-size: 20px;
+    font-weight: 800;
+    color: #2C3E50;
+  }
+  .stat-item-label {
+    font-size: 11px;
+    color: #95A5A6;
+  }
+  .week-chart {
+    display: flex;
+    gap: 6px;
+    align-items: flex-end;
+    height: 100px;
+    margin-top: 10px;
+  }
+  .week-bar {
+    flex: 1;
+    background: #6C5CE7;
+    border-radius: 6px 6px 0 0;
+    min-height: 4px;
+    position: relative;
+    transition: height 0.3s;
+  }
+  .week-bar-label {
+    position: absolute;
+    bottom: -20px;
+    left: 0; right: 0;
+    text-align: center;
+    font-size: 10px;
+    color: #95A5A6;
+  }
+  .week-bar-num {
+    position: absolute;
+    top: -18px;
+    left: 0; right: 0;
+    text-align: center;
+    font-size: 11px;
+    font-weight: 700;
+    color: #6C5CE7;
+  }
+
+  .footer {
+    text-align: center;
+    font-size: 11px;
+    color: #BDC3C7;
+    padding: 12px 0;
+  }
+
+  @media print {
+    .action-bar, .modal-overlay, .target-slider-wrap, .nav-btn { display: none !important; }
+    body { background: white; padding: 0; }
+    .control-bar, .task-card { box-shadow: none; border: 1px solid #ddd; }
+  }
+
+  @media (max-width: 520px) {
+    .task-name { font-size: 19px; }
+    .task-content { font-size: 15px; }
+    .task-icon { font-size: 28px; }
+    .done-btn { padding: 10px 14px; font-size: 14px; min-width: 64px; }
+    .editor-fields { grid-template-columns: 50px 1fr; }
+    .header h1 { font-size: 17px; }
+  }
+</style>
+</head>
+<body>
+<!-- 加载提示：JS执行后隐藏。微信不执行JS时6秒后自动消失并显示提示 -->
+<style>
+  @keyframes fadeOutMask { to { opacity: 0; visibility: hidden; pointer-events: none; } }
+  #loadingMask.hide { animation: fadeOutMask 0.5s ease forwards; }
+  #loadingMask.autohide { animation: fadeOutMask 0.8s ease 6s forwards; }
+</style>
+<div id="loadingMask" class="autohide" style="position:fixed;top:0;left:0;right:0;bottom:0;background:#F0F2F5;display:flex;align-items:center;justify-content:center;z-index:9999;">
+  <div style="text-align:center;color:#6C5CE7;padding:20px;">
+    <div style="font-size:40px;">📚</div>
+    <div style="font-size:16px;margin-top:8px;">加载中...</div>
+    <div style="font-size:13px;margin-top:16px;color:#E74C3C;line-height:1.6;">
+      如长时间无响应<br>
+      请点右上角 <b>···</b> → 选择<b>「在浏览器中打开」</b>
+    </div>
+  </div>
+</div>
+<noscript>
+  <div style="padding:20px;text-align:center;color:#E74C3C;">
+    本工具需要JavaScript支持。请点击右上角···选择「在浏览器中打开」。
+  </div>
+</noscript>
+
+<div class="container">
+
+  <!-- Header -->
+  <div class="header">
+    <h1>📚 幼小衔接 · 每日学习计划</h1>
+    <p>系统按今日目标自动轮换生成任务，前后两天内容不同 · 可编辑任务模板</p>
+  </div>
+
+  <!-- Control Bar -->
+  <div class="control-bar">
+    <div class="date-nav">
+      <button class="nav-btn" onclick="prevDay()">◀ 前一天</button>
+      <div class="date-display">
+        <div class="date-main" id="dateMain">—</div>
+        <div class="date-sub" id="dateSub">—</div>
+      </div>
+      <button class="nav-btn" onclick="nextDay()">后一天 ▶</button>
+    </div>
+    <button class="nav-btn" onclick="goToday()" style="width:100%;margin-bottom:14px;">📅 回到今天</button>
+
+    <div class="target-row">
+      <div class="target-label">今日目标：</div>
+      <div class="target-slider-wrap">
+        <input type="range" id="targetSlider" min="1" max="9" value="5">
+        <div class="target-num" id="targetNum">5</div>
+      </div>
+      <div class="target-label">个轮换任务 <span style="font-size:12px;color:#E74C3C;">+1个每日必做</span></div>
+      <div class="target-summary" id="targetSummary">—</div>
+    </div>
+  </div>
+
+  <!-- Task List -->
+  <div class="task-list" id="taskList"></div>
+
+  <!-- Action Bar -->
+  <div class="action-bar">
+    <button class="btn btn-primary" onclick="openEditor()">✏️ 编辑任务模板</button>
+    <button class="btn btn-secondary" onclick="openStats()">📊 统计</button>
+    <button class="btn btn-secondary" onclick="window.print()">🖨️ 打印</button>
+  </div>
+
+  <div class="footer">幼小衔接每日学习计划 · 数据保存在本地浏览器</div>
+
+</div>
+
+<!-- Editor Modal -->
+<div class="modal-overlay" id="editorModal">
+  <div class="modal">
+    <div class="modal-header">
+      <h2>✏️ 编辑任务模板</h2>
+      <button class="modal-close" onclick="closeEditor()">✕</button>
+    </div>
+    <div class="modal-body" id="editorBody"></div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeEditor()" style="flex:0;min-width:auto;padding:10px 18px;">取消</button>
+      <button class="btn btn-primary" onclick="saveTemplate()" style="flex:0;min-width:auto;padding:10px 24px;">💾 保存</button>
+    </div>
+  </div>
+</div>
+
+<!-- Stats Modal -->
+<div class="modal-overlay" id="statsModal">
+  <div class="modal">
+    <div class="modal-header">
+      <h2>📊 学习统计</h2>
+      <button class="modal-close" onclick="closeStats()">✕</button>
+    </div>
+    <div class="modal-body" id="statsBody"></div>
+  </div>
+</div>
+
+<script>
+// ========== Default Template ==========
+const TEMPLATE_VERSION = 3; // 改任务时递增，旧数据自动刷新
+const DEFAULT_TEMPLATE = [
+  { id:'t1', icon:'📚', name:'阅读', content:'读5页书', app:'微信读书APP', time:15, category:'语文', color:'#FF9800' },
+  { id:'t2', icon:'🔤', name:'识字', content:'识字5个', app:'洪恩识字APP', time:10, category:'语文', color:'#E91E63' },
+  { id:'t3', icon:'📖', name:'拼音拼读第一课', content:'每天5页', app:'学而思', time:15, category:'语文', color:'#9C27B0' },
+  { id:'t4', icon:'📢', name:'自然拼读训练', content:'每天念3页', app:'自然拼读教材', time:15, category:'语文', color:'#AB47BC' },
+  { id:'t5', icon:'🔢', name:'计算题', content:'做2页计算题', app:'计算练习册', time:20, category:'数学', color:'#2196F3' },
+  { id:'t6', icon:'🎮', name:'洪恩数学启蒙课和计算专题', content:'洪恩数学启蒙课和计算专题', app:'洪恩数学', time:15, category:'数学', color:'#00BCD4' },
+  { id:'t7', icon:'✖️', name:'乘法口诀', content:'背诵乘法口诀表', app:'', time:10, category:'数学', color:'#3F51B5' },
+  { id:'t8', icon:'📖', name:'英语RAZ', content:'读2个RAZ', app:'Magic kid', time:20, category:'英语', color:'#4CAF50' },
+  { id:'t9', icon:'🌳', name:'英语牛津树', content:'每天读一个牛津树', app:'牛津树', time:30, category:'英语', color:'#66BB6A' },
+  { id:'t10', icon:'🎧', name:'英语听力', content:'听半小时', app:'听力机', time:30, category:'英语', color:'#8BC34A', fixed:true }
+];
+
+const CAT_COLORS = {
+  '语文': '#FF9800', '数学': '#2196F3', '英语': '#4CAF50', '其他': '#95A5A6'
+};
+
+// ========== State ==========
+let state = {
+  template: [],
+  dailyDone: {},
+  settings: { targetCount: 5, startDate: '2026-07-13' },
+  currentDate: null
+};
+
+// ========== Safe Storage (兼容微信/无痕模式/file://协议) ==========
+const SafeStore = {
+  _mem: {},           // 内存降级存储
+  _available: null,   // localStorage是否可用，null=未检测
+  check() {
+    if (this._available !== null) return this._available;
+    try {
+      const k = '__test_' + Date.now();
+      window.localStorage.setItem(k, '1');
+      window.localStorage.removeItem(k);
+      this._available = true;
+    } catch(e) {
+      this._available = false;
+    }
+    return this._available;
+  },
+  get(key) {
+    if (this.check()) {
+      try { return window.localStorage.getItem(key); } catch(e) {}
+    }
+    return this._mem[key] !== undefined ? this._mem[key] : null;
+  },
+  set(key, val) {
+    if (this.check()) {
+      try { window.localStorage.setItem(key, val); return; } catch(e) {}
+    }
+    this._mem[key] = val;
+  }
+};
+
+// ========== Storage ==========
+function loadState() {
+  try {
+    // 版本号检查：模板更新后旧数据自动刷新
+    const savedVer = SafeStore.get('summer_template_ver');
+    const t = SafeStore.get('summer_template');
+    if (t && savedVer && parseInt(savedVer) === TEMPLATE_VERSION) {
+      state.template = JSON.parse(t);
+    } else {
+      // 版本不匹配或首次使用 → 用新默认模板
+      state.template = JSON.parse(JSON.stringify(DEFAULT_TEMPLATE));
+      SafeStore.set('summer_template', JSON.stringify(state.template));
+      SafeStore.set('summer_template_ver', String(TEMPLATE_VERSION));
+    }
+    const d = SafeStore.get('summer_dailyDone');
+    state.dailyDone = d ? JSON.parse(d) : {};
+    const s = SafeStore.get('summer_settings');
+    state.settings = s ? JSON.parse(s) : { targetCount: 5, startDate: '2026-07-13' };
+  } catch(e) {
+    state.template = JSON.parse(JSON.stringify(DEFAULT_TEMPLATE));
+    state.dailyDone = {};
+    state.settings = { targetCount: 5, startDate: '2026-07-13' };
+  }
+  // Default to today
+  state.currentDate = todayStr();
+}
+
+function saveTemplate() {
+  try {
+    SafeStore.set('summer_template', JSON.stringify(state.template));
+    SafeStore.set('summer_template_ver', String(TEMPLATE_VERSION));
+  } catch(e) {}
+}
+function saveDailyDone() {
+  try { SafeStore.set('summer_dailyDone', JSON.stringify(state.dailyDone)); } catch(e) {}
+}
+function saveSettings() {
+  try { SafeStore.set('summer_settings', JSON.stringify(state.settings)); } catch(e) {}
+}
+
+// ========== Date Helpers ==========
+function todayStr() {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+}
+function dateToStr(d) {
+  return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+}
+function strToDate(s) {
+  return new Date(s + 'T00:00:00');
+}
+function addDays(s, n) {
+  const d = strToDate(s);
+  d.setDate(d.getDate() + n);
+  return dateToStr(d);
+}
+function getDayIndex(dateStr) {
+  const start = strToDate(state.settings.startDate);
+  const cur = strToDate(dateStr);
+  return Math.round((cur - start) / (1000*60*60*24));
+}
+function formatDateDisplay(s) {
+  const d = strToDate(s);
+  const week = ['周日','周一','周二','周三','周四','周五','周六'][d.getDay()];
+  return { main: `${d.getMonth()+1}月${d.getDate()}日`, sub: `${d.getFullYear()}年 · ${week}` };
+}
+
+// ========== Rotation Algorithm ==========
+function getSelectedIds(dateStr) {
+  const dayIndex = getDayIndex(dateStr);
+
+  // 分离固定任务（每天必做，不参与轮换）和轮换任务
+  const fixedTasks = state.template.filter(t => t.fixed);
+  const rotateTasks = state.template.filter(t => !t.fixed);
+  const rn = rotateTasks.length;
+
+  // 从轮换任务里选 targetCount 个
+  const count = Math.min(state.settings.targetCount, rn);
+  const selected = [];
+  const selectedSet = {};
+
+  if (rn > 0 && count > 0) {
+    if (count < 3) {
+      // 少于3个：简单环形轮换
+      let start;
+      if (dayIndex < 0) start = ((dayIndex * count) % rn + rn) % rn;
+      else start = (dayIndex * count) % rn;
+      for (let i = 0; i < count; i++) {
+        const t = rotateTasks[(start + i) % rn];
+        selected.push(t.id);
+        selectedSet[t.id] = true;
+      }
+    } else {
+      // count >= 3：保证语文、数学、英语各至少1个
+      const byCategory = {};
+      rotateTasks.forEach(t => {
+        if (!byCategory[t.category]) byCategory[t.category] = [];
+        byCategory[t.category].push(t);
+      });
+      // 每类按 dayIndex 轮换选1个
+      ['语文', '数学', '英语'].forEach(cat => {
+        const tasks = byCategory[cat];
+        if (tasks && tasks.length > 0) {
+          const idx = ((dayIndex % tasks.length) + tasks.length) % tasks.length;
+          const t = tasks[idx];
+          selected.push(t.id);
+          selectedSet[t.id] = true;
+        }
+      });
+      // 补充剩余
+      if (count > selected.length) {
+        let start;
+        if (dayIndex < 0) start = ((dayIndex * count) % rn + rn) % rn;
+        else start = (dayIndex * count) % rn;
+        for (let i = 0; i < rn && selected.length < count; i++) {
+          const t = rotateTasks[(start + i) % rn];
+          if (!selectedSet[t.id]) {
+            selected.push(t.id);
+            selectedSet[t.id] = true;
+          }
+        }
+      }
+    }
+  }
+
+  // 追加固定任务（每天必做）
+  fixedTasks.forEach(t => {
+    selected.push(t.id);
+    selectedSet[t.id] = true;
+  });
+
+  return selected;
+}
+
+// 获取固定任务数（用于显示）
+function getFixedCount() {
+  return state.template.filter(t => t.fixed).length;
+}
+
+// ========== Render ==========
+function renderHeader() {
+  const disp = formatDateDisplay(state.currentDate);
+  const isToday = state.currentDate === todayStr();
+  document.getElementById('dateMain').innerHTML = disp.main + (isToday ? '<span class="today-badge">今天</span>' : '');
+  document.getElementById('dateSub').textContent = disp.sub;
+
+  document.getElementById('targetSlider').value = state.settings.targetCount;
+  document.getElementById('targetNum').textContent = state.settings.targetCount;
+}
+
+function renderTasks() {
+  const list = document.getElementById('taskList');
+  const selectedIds = getSelectedIds(state.currentDate);
+  const done = state.dailyDone[state.currentDate] || {};
+
+  // Sort: selected+done first, selected+not-done, then not-selected
+  const sorted = [...state.template];
+  sorted.sort((a, b) => {
+    const aSel = selectedIds.includes(a.id);
+    const bSel = selectedIds.includes(b.id);
+    const aDone = !!done[a.id];
+    const bDone = !!done[b.id];
+    const aRank = aSel ? (aDone ? 0 : 1) : 2;
+    const bRank = bSel ? (bDone ? 0 : 1) : 2;
+    return aRank - bRank;
+  });
+
+  let html = '';
+  sorted.forEach(task => {
+    const isSelected = selectedIds.includes(task.id);
+    const isDone = !!done[task.id];
+    let cls = 'task-card';
+    if (isSelected) {
+      cls += ' selected';
+      if (isDone) cls += ' done';
+    } else {
+      cls += ' not-selected';
+    }
+
+    const star = isSelected ? (isDone ? '✅' : '★') : '☆';
+    const catColor = CAT_COLORS[task.category] || task.color || '#95A5A6';
+    const bgColor = isSelected && !isDone ? hexToRgba(catColor, 0.08) : 'white';
+
+    html += `<div class="${cls}" style="--task-color:${catColor};--task-bg:${bgColor}">`;
+    html += `<div class="task-star">${star}</div>`;
+    html += `<div class="task-icon">${task.icon}</div>`;
+    html += `<div class="task-info">`;
+    const fixedBadge = task.fixed ? '<span class="task-cat" style="background:#E74C3C">每日必做</span>' : '';
+    html += `<div class="task-name">${task.name} <span class="task-cat" style="background:${catColor}">${task.category}</span>${fixedBadge}</div>`;
+    html += `<div class="task-content">${task.content}</div>`;
+    let meta = `<span class="task-time">⏱ ${task.time}分钟</span>`;
+    if (task.app) meta += `📱 ${task.app}`;
+    html += `<div class="task-meta">${meta}</div>`;
+    html += `</div>`;
+    if (isSelected) {
+      const btnText = isDone ? '✓ 已完成' : '完成';
+      html += `<div class="task-action"><button class="done-btn" onclick="toggleDone('${task.id}')">${btnText}</button></div>`;
+    }
+    html += `</div>`;
+  });
+
+  list.innerHTML = html;
+  renderSummary(selectedIds, done);
+}
+
+function renderSummary(selectedIds, done) {
+  const doneCount = selectedIds.filter(id => done[id]).length;
+  const totalTime = selectedIds.reduce((s, id) => {
+    const t = state.template.find(x => x.id === id);
+    return s + (t ? t.time : 0);
+  }, 0);
+  const fixedCount = getFixedCount();
+  const rotateCount = selectedIds.length - fixedCount;
+  const summary = document.getElementById('targetSummary');
+  if (doneCount === selectedIds.length && selectedIds.length > 0) {
+    summary.className = 'target-summary all-done';
+    summary.innerHTML = `🎉 太棒了！${doneCount}/${selectedIds.length} 个任务全部完成！`;
+  } else {
+    summary.className = 'target-summary';
+    let extra = '';
+    if (fixedCount > 0) extra = `（${rotateCount}个轮换 + ${fixedCount}个每日必做）`;
+    summary.innerHTML = `已完成 <span class="done-count">${doneCount}</span>/${selectedIds.length} 个 ${extra} · 预计 ${totalTime} 分钟`;
+  }
+}
+
+function renderAll() {
+  renderHeader();
+  renderTasks();
+}
+
+// ========== Interactions ==========
+function toggleDone(taskId) {
+  if (!state.dailyDone[state.currentDate]) state.dailyDone[state.currentDate] = {};
+  state.dailyDone[state.currentDate][taskId] = !state.dailyDone[state.currentDate][taskId];
+  saveDailyDone();
+  renderTasks();
+}
+
+function prevDay() {
+  state.currentDate = addDays(state.currentDate, -1);
+  renderAll();
+}
+function nextDay() {
+  state.currentDate = addDays(state.currentDate, 1);
+  renderAll();
+}
+function goToday() {
+  state.currentDate = todayStr();
+  renderAll();
+}
+
+// Target slider
+document.getElementById('targetSlider').addEventListener('input', (e) => {
+  state.settings.targetCount = parseInt(e.target.value);
+  document.getElementById('targetNum').textContent = state.settings.targetCount;
+  // Update max based on rotate task count (exclude fixed)
+  e.target.max = Math.max(state.template.length - getFixedCount(), 1);
+  saveSettings();
+  renderTasks();
+});
+
+// ========== Editor ==========
+let editorDraft = []; // working copy
+
+function openEditor() {
+  editorDraft = JSON.parse(JSON.stringify(state.template));
+  renderEditor();
+  document.getElementById('editorModal').classList.add('show');
+}
+function closeEditor() {
+  document.getElementById('editorModal').classList.remove('show');
+}
+
+function renderEditor() {
+  const body = document.getElementById('editorBody');
+  const max = editorDraft.length;
+  let html = `<button class="editor-add-btn" onclick="addTaskDraft()">➕ 添加新任务</button>`;
+  editorDraft.forEach((t, i) => {
+    html += `<div class="editor-task">`;
+    html += `<div class="editor-task-head">`;
+    html += `<div class="editor-task-title">任务 ${i+1}</div>`;
+    html += `<div class="editor-task-actions">`;
+    html += `<button class="editor-mini-btn" onclick="moveTaskDraft(${i},-1)" ${i===0?'disabled':''}>↑</button>`;
+    html += `<button class="editor-mini-btn" onclick="moveTaskDraft(${i},1)" ${i===max-1?'disabled':''}>↓</button>`;
+    html += `<button class="editor-mini-btn danger" onclick="deleteTaskDraft(${i})">🗑 删除</button>`;
+    html += `</div></div>`;
+    html += `<div class="editor-fields">`;
+    html += `<div class="editor-field"><label>图标</label><input type="text" value="${t.icon}" onchange="updateDraft(${i},'icon',this.value)" style="text-align:center;font-size:18px;"></div>`;
+    html += `<div class="editor-field"><label>名称</label><input type="text" value="${t.name}" onchange="updateDraft(${i},'name',this.value)"></div>`;
+    html += `<div class="editor-field"><label>时间(分)</label><input type="number" value="${t.time}" min="1" onchange="updateDraft(${i},'time',parseInt(this.value)||10)"></div>`;
+    html += `<div class="editor-field full"><label>内容</label><input type="text" value="${t.content}" onchange="updateDraft(${i},'content',this.value)"></div>`;
+    html += `<div class="editor-field"><label>APP/工具</label><input type="text" value="${t.app}" onchange="updateDraft(${i},'app',this.value)"></div>`;
+    html += `<div class="editor-field"><label>分类</label><select onchange="updateDraft(${i},'category',this.value);updateDraftColor(${i})">`;
+    ['语文','数学','英语','其他'].forEach(c => {
+      html += `<option value="${c}" ${t.category===c?'selected':''}>${c}</option>`;
+    });
+    html += `</select></div>`;
+    html += `<div class="editor-field"><label>颜色</label><input type="color" value="${t.color}" onchange="updateDraft(${i},'color',this.value)"></div>`;
+    html += `</div></div>`;
+  });
+  body.innerHTML = html;
+}
+
+function updateDraft(i, field, value) {
+  editorDraft[i][field] = value;
+}
+function updateDraftColor(i) {
+  const cat = editorDraft[i].category;
+  if (CAT_COLORS[cat]) {
+    editorDraft[i].color = CAT_COLORS[cat];
+    renderEditor();
+  }
+}
+function addTaskDraft() {
+  const newId = 't' + Date.now();
+  editorDraft.push({
+    id: newId, icon: '📌', name: '新任务', content: '任务内容',
+    app: '', time: 10, category: '其他', color: '#95A5A6'
+  });
+  renderEditor();
+}
+function deleteTaskDraft(i) {
+  if (confirm('确定删除这个任务吗？')) {
+    editorDraft.splice(i, 1);
+    renderEditor();
+  }
+}
+function moveTaskDraft(i, dir) {
+  const j = i + dir;
+  if (j < 0 || j >= editorDraft.length) return;
+  [editorDraft[i], editorDraft[j]] = [editorDraft[j], editorDraft[i]];
+  renderEditor();
+}
+function saveTemplate() {
+  if (editorDraft.length === 0) {
+    alert('至少保留一个任务');
+    return;
+  }
+  // Validate
+  for (let t of editorDraft) {
+    if (!t.name.trim()) { alert('任务名称不能为空'); return; }
+    if (!t.content.trim()) t.content = '—';
+    if (!t.icon.trim()) t.icon = '📌';
+    if (t.time < 1) t.time = 10;
+  }
+  state.template = editorDraft;
+  // Adjust target count if needed
+  if (state.settings.targetCount > state.template.length) {
+    state.settings.targetCount = state.template.length;
+  }
+  document.getElementById('targetSlider').max = Math.max(state.template.length - getFixedCount(), 1);
+  saveTemplate();
+  saveSettings();
+  closeEditor();
+  renderAll();
+}
+
+// ========== Stats ==========
+function openStats() {
+  renderStats();
+  document.getElementById('statsModal').classList.add('show');
+}
+function closeStats() {
+  document.getElementById('statsModal').classList.remove('show');
+}
+
+function renderStats() {
+  const body = document.getElementById('statsBody');
+  const selectedIds = getSelectedIds(state.currentDate);
+  const done = state.dailyDone[state.currentDate] || {};
+  const todayDone = selectedIds.filter(id => done[id]).length;
+
+  // Last 7 days
+  const weekData = [];
+  for (let i = 6; i >= 0; i--) {
+    const ds = addDays(todayStr(), -i);
+    const sIds = getSelectedIds(ds);
+    const dDone = state.dailyDone[ds] || {};
+    const cnt = sIds.filter(id => dDone[id]).length;
+    const d = strToDate(ds);
+    weekData.push({ date: ds, done: cnt, total: sIds.length, label: `${d.getMonth()+1}/${d.getDate()}` });
+  }
+  const maxDone = Math.max(...weekData.map(w => w.done), 1);
+
+  // Per task cumulative
+  const taskCounts = {};
+  state.template.forEach(t => taskCounts[t.id] = 0);
+  Object.keys(state.dailyDone).forEach(ds => {
+    const d = state.dailyDone[ds];
+    Object.keys(d).forEach(tid => { if (d[tid] && taskCounts[tid] !== undefined) taskCounts[tid]++; });
+  });
+
+  let html = '';
+
+  // Today
+  html += `<div class="stats-section">`;
+  html += `<h3>今日完成</h3>`;
+  html += `<div class="stats-today">`;
+  html += `<div class="stats-big-num">${todayDone}<small>/${selectedIds.length}</small></div>`;
+  html += `<div style="color:#7F8C8D;font-size:14px;margin-top:4px;">${state.currentDate} 完成任务数</div>`;
+  html += `</div></div>`;
+
+  // Week chart
+  html += `<div class="stats-section">`;
+  html += `<h3>近7天完成情况</h3>`;
+  html += `<div class="week-chart" style="margin-bottom:24px;">`;
+  weekData.forEach(w => {
+    const h = (w.done / maxDone) * 80 + 4;
+    const isToday = w.date === todayStr();
+    html += `<div class="week-bar" style="height:${h}px;background:${isToday?'#E74C3C':'#6C5CE7'};">`;
+    html += `<div class="week-bar-num">${w.done}</div>`;
+    html += `<div class="week-bar-label">${w.label}</div>`;
+    html += `</div>`;
+  });
+  html += `</div></div>`;
+
+  // Per task
+  html += `<div class="stats-section">`;
+  html += `<h3>各任务累计完成次数</h3>`;
+  html += `<div class="stats-grid">`;
+  state.template.forEach(t => {
+    html += `<div class="stat-item">`;
+    html += `<div class="stat-item-icon">${t.icon}</div>`;
+    html += `<div class="stat-item-num">${taskCounts[t.id]}</div>`;
+    html += `<div class="stat-item-label">${t.name}</div>`;
+    html += `</div>`;
+  });
+  html += `</div></div>`;
+
+  body.innerHTML = html;
+}
+
+// ========== Utils ==========
+function hexToRgba(hex, alpha) {
+  const r = parseInt(hex.slice(1,3), 16);
+  const g = parseInt(hex.slice(3,5), 16);
+  const b = parseInt(hex.slice(5,7), 16);
+  return `rgba(${r},${g},${b},${alpha})`;
+}
+
+// ========== 全局错误捕获 ==========
+window.onerror = function(msg, url, line, col, err) {
+  const mask = document.getElementById('loadingMask');
+  if (mask) {
+    mask.innerHTML = '<div style="text-align:center;color:#E74C3C;padding:20px;">' +
+      '<div style="font-size:40px;">⚠️</div>' +
+      '<div style="font-size:15px;margin-top:8px;">页面加载出错</div>' +
+      '<div style="font-size:12px;margin-top:4px;color:#999;">' + (msg || '未知错误') + '</div>' +
+      '<div style="font-size:12px;margin-top:12px;color:#666;">请尝试用系统浏览器打开此文件</div></div>';
+  }
+  return false;
+};
+
+// ========== Init ==========
+(function init() {
+  try {
+    loadState();
+    // Set slider max
+    document.getElementById('targetSlider').max = Math.max(state.template.length - getFixedCount(), 1);
+    renderAll();
+    // 平滑隐藏加载提示
+    var mask = document.getElementById('loadingMask');
+    if (mask) { mask.classList.remove('autohide'); mask.classList.add('hide'); }
+  } catch(e) {
+    window.onerror(e && e.message || '初始化失败');
+  }
+})();
+</script>
+</body>
+</html>
